@@ -1,0 +1,1682 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>Summon the Ancients | Laszlo.UI</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-s.svg" />
+  <link rel="stylesheet" href="css/language-animations.css" />
+  <link rel="stylesheet" href="css/nav-animations.css">
+  <link rel="stylesheet" href="css/hero-redesign.css">
+  <link rel="stylesheet" href="css/footer-social.css" />
+  <link rel="stylesheet" href="css/tailwind.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Asul:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script type="text/javascript">
+    (function(c, l, a, r, i, t, y) {
+      c[a] = c[a] || function() { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, "clarity", "script", "yx7gxmvpe2");
+  </script>
+  <style>
+    :root {
+      --summon-bronze: #c4a574;
+      --summon-bronze-dim: rgba(196, 165, 116, 0.18);
+      --summon-ink: #0b0d12;
+      --summon-panel: #12161f;
+    }
+    .glass-panel { backdrop-filter: blur(12px); border: 1px solid rgba(200, 200, 220, 0.15); }
+    .dark .glass-panel { background: rgba(18, 24, 31, 0.8); border-color: rgba(255, 255, 255, 0.05); }
+    body { hyphens: auto; -webkit-hyphens: auto; -ms-hyphens: auto; }
+    h1, h2, h3, h4, h5, h6 { hyphens: none; -webkit-hyphens: none; -ms-hyphens: none; }
+    /* Editorial flow after the hero. Hero alone may pin for a cover transition. */
+    .stack-panel {
+      position: relative;
+      overflow: visible;
+      height: auto;
+      min-height: 0;
+      box-shadow: none;
+    }
+
+    #hero-panel {
+      position: relative;
+      z-index: 1;
+    }
+
+    #hero-section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      /* Fill viewport below sticky header (4rem inner + 1px border = logo mark bottom) */
+      min-height: calc(100vh - 4rem - 1px);
+      min-height: calc(100svh - 4rem - 1px);
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* Desktop: sticky hero — Product Vision (and later opaque panels) slide over it */
+    @media (min-width: 768px) {
+      #hero-panel {
+        position: sticky;
+        /* Flush with .site-logo-mark bottom (4rem + 1px border cover) — no hairline gap */
+        top: calc(4rem + 1px);
+        z-index: 1;
+      }
+
+      #content-wrapper > .stack-panel:not(#hero-panel) {
+        position: relative;
+        z-index: 2;
+      }
+
+      /* Soft lift as Product Vision covers the hero */
+      #hero-panel + .stack-panel {
+        box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hero-media-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+    }
+
+    .hero-media-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      /* Darken for readability without washing out the artwork */
+      background:
+        linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.28) 0%,
+          rgba(0, 0, 0, 0.40) 42%,
+          rgba(0, 0, 0, 0.52) 100%
+        );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 44rem;
+      margin: 0 auto;
+      padding: 6rem 1.5rem 4rem;
+      text-align: center;
+    }
+
+    .hero-logo {
+      display: block;
+      /* Display size is controlled here — HTML width/height are only aspect hints */
+      width: min(88vw, 28rem);
+      height: auto;
+      margin: 0 auto 1.75rem;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.45));
+    }
+
+    @media (min-width: 768px) {
+      .hero-logo {
+        width: min(70vw, 36.25rem); /* ~516px */
+        margin-bottom: 2rem;
+      }
+    }
+
+    .hero-headline {
+      margin: 0 0 1rem;
+      font-size: clamp(1.35rem, 3.4vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      text-wrap: balance;
+    }
+
+    .hero-lede {
+      margin: 0 auto 1.75rem;
+      max-width: 34rem;
+      font-size: clamp(0.95rem, 1.6vw, 1.125rem);
+      font-weight: 400;
+      line-height: 1.55;
+      color: rgba(226, 232, 240, 0.88);
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem 0.55rem;
+    }
+
+    .hero-tags .summon-chip {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.28);
+      color: rgba(226, 232, 240, 0.72);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.65rem;
+    }
+
+
+    /* Slightly roomier vertical rhythm for long editorial sections */
+    .stack-panel:not(#hero-panel) > section {
+      padding-top: 4.5rem;
+      padding-bottom: 4.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .stack-panel:not(#hero-panel) > section {
+        padding-top: 6rem;
+        padding-bottom: 6rem;
+      }
+    }
+    .summon-dark { background: var(--summon-ink); color: #e2e8f0; }
+    .summon-dark .summon-muted { color: #94a3b8; }
+    .summon-accent { color: var(--summon-bronze); }
+    .summon-chip {
+      display: inline-flex; align-items: center; padding: .375rem .75rem; border-radius: .5rem;
+      font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      border: 1px solid rgba(196,165,116,.35); background: var(--summon-bronze-dim); color: #e8d5b5;
+    }
+    .summon-chip--light {
+      border-color: rgba(148,163,184,.35); background: rgba(241,245,249,.9); color: #475569;
+    }
+    .dark .summon-chip--light { border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: #cbd5e1; }
+    .asset-placeholder {
+      display: flex; align-items: center; justify-content: center; width: 100%; min-height: 180px; aspect-ratio: 16/10;
+      background: repeating-linear-gradient(-45deg, rgba(196,165,116,.08), rgba(196,165,116,.08) 12px, rgba(15,23,42,.55) 12px, rgba(15,23,42,.55) 24px);
+      border: 1px dashed rgba(196,165,116,.55); color: #e8d5b5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: .75rem; font-weight: 600; letter-spacing: .02em; text-align: center; padding: 1rem; word-break: break-all;
+    }
+    .asset-placeholder--portrait { aspect-ratio: 3/4; min-height: 220px; }
+    .asset-placeholder--square { aspect-ratio: 1/1; min-height: 160px; }
+    .asset-placeholder--video { aspect-ratio: 16/9; min-height: 280px; font-size: .9rem; }
+    .states-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .states-layout {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 1.75rem 2rem;
+      }
+    }
+
+    .states-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      min-width: 0;
+    }
+
+    .state-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .state-item-label {
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .state-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0.85rem;
+    }
+
+    .state-item--hero img {
+      max-width: 28rem;
+    }
+
+    @media (min-width: 900px) {
+      .state-item--hero img {
+        max-width: none;
+      }
+    }
+
+    /* Narrow UI strip — keep natural proportions, don't stretch tall */
+    .state-item--strip img {
+      width: auto;
+      max-width: 100%;
+      max-height: 4.5rem;
+      object-fit: contain;
+      object-position: left center;
+      border-radius: 0.5rem;
+    }
+    .cta-disabled { opacity: .55; cursor: not-allowed; pointer-events: none; }
+    .arch-accordion { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+    @media (min-width: 768px) {
+      .arch-accordion { grid-template-columns: 1fr 1fr; gap: .85rem; align-items: start; }
+      .arch-accordion summary { padding: 1rem 1.15rem; font-size: .95rem; }
+      .arch-accordion .arch-body { padding: 0 1.15rem 1rem; font-size: .875rem; line-height: 1.6; }
+    }
+    .arch-accordion details {
+      border: 1px solid rgba(148,163,184,.25); border-radius: 1rem; background: rgba(255,255,255,.03);
+      overflow: hidden; transition: border-color .2s ease; height: fit-content;
+    }
+    .dark .arch-accordion details, .summon-dark .arch-accordion details {
+      border-color: rgba(255,255,255,.08); background: rgba(255,255,255,.02);
+    }
+    .arch-accordion details[open] { border-color: rgba(196,165,116,.55); }
+    .arch-accordion summary {
+      list-style: none; cursor: pointer; padding: 1.25rem 1.5rem; display: flex;
+      align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; color: #111418;
+    }
+    .dark .arch-accordion summary, .summon-dark .arch-accordion summary { color: #f1f5f9; }
+    .arch-accordion summary::-webkit-details-marker { display: none; }
+    .arch-accordion summary .chevron { transition: transform .2s ease; color: var(--summon-bronze); flex-shrink: 0; }
+    .arch-accordion details[open] summary .chevron { transform: rotate(180deg); }
+    .arch-accordion .arch-body { padding: 0 1.5rem 1.25rem; color: #475569; line-height: 1.7; font-size: .95rem; }
+    .dark .arch-accordion .arch-body, .summon-dark .arch-accordion .arch-body { color: rgb(148 163 184); }
+    .decision-cards { position: relative; display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 768px) and (max-width: 1099px) { .decision-cards { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; } }
+    @media (min-width: 1100px) { .decision-cards { grid-template-columns: repeat(5, 1fr); gap: 1rem; align-items: start; } }
+    .decision-card {
+      display: flex; flex-direction: column; gap: .65rem; height: 100%; padding: 1rem 1.1rem;
+      border-radius: 1rem; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.92);
+    }
+    .dark .decision-card { background: #192735; border-color: rgba(255,255,255,.08); }
+    .summon-dark .decision-card { background: var(--summon-panel); border-color: rgba(196,165,116,.2); }
+    .decision-card-icon {
+      width: 2.25rem; height: 2.25rem; border-radius: .7rem; display: flex; align-items: center; justify-content: center;
+      background: var(--summon-bronze-dim); color: var(--summon-bronze); flex-shrink: 0;
+    }
+    .decision-card-icon .material-symbols-outlined { font-size: 1.15rem; }
+    .mobile-intro {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    @media (min-width: 900px) {
+      .mobile-intro {
+        grid-template-columns: minmax(0, 1.35fr) minmax(220px, 320px);
+        gap: 2rem;
+        align-items: center;
+      }
+    }
+    .mobile-intro-copy { min-width: 0; }
+    .mobile-intro-preview {
+      margin: 0;
+      max-width: 320px;
+      width: 100%;
+      justify-self: center;
+    }
+    @media (min-width: 900px) {
+      .mobile-intro-preview { justify-self: end; }
+    }
+    .mobile-intro-preview img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .mobile-battle-compare {
+      margin: 0 auto;
+      width: 100%;
+      max-width: 900px;
+    }
+    .mobile-battle-compare img {
+      width: 100%;
+      max-width: 900px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .mobile-principles {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    @media (min-width: 640px) {
+      .mobile-principles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    }
+    @media (min-width: 1024px) {
+      .mobile-principles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    }
+    .mobile-principles .decision-card {
+      padding: 0.85rem 0.95rem;
+      gap: 0.5rem;
+    }
+    .mobile-principles .decision-card h3 { font-size: 0.8125rem; line-height: 1.3; }
+    .mobile-principles .decision-card p { font-size: 0.7rem; line-height: 1.45; }
+    .resource-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 640px) { .resource-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .resource-grid { grid-template-columns: repeat(5, 1fr); } }
+    .resource-card {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: .75rem;
+      padding: 1.25rem 1rem; border-radius: 1rem; border: 1px solid rgba(196,165,116,.22); background: rgba(18,22,31,.85);
+    }
+    .resource-card img { width: 4.5rem; height: 4.5rem; object-fit: contain; }
+    .annotation-grid { display: grid; grid-template-columns: 1fr; gap: .65rem; }
+    @media (min-width: 640px) { .annotation-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .annotation-grid { grid-template-columns: repeat(4, 1fr); } }
+    .annotation-chip {
+      padding: .7rem .85rem; border-radius: .75rem; border: 1px solid rgba(196,165,116,.28);
+      background: rgba(196,165,116,.08); font-size: .7rem; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; color: #e8d5b5;
+    }
+    .workflow-grid { display: grid; grid-template-columns: 1fr; gap: .85rem; }
+    @media (min-width: 768px) { .workflow-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .workflow-grid { grid-template-columns: repeat(3, 1fr); } }
+    .workflow-card { padding: 1.25rem; border-radius: 1rem; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.92); }
+    .dark .workflow-card { background: #192735; border-color: rgba(255,255,255,.08); }
+    .workflow-card--role { border-color: rgba(196,165,116,.45); background: rgba(196,165,116,.1); }
+    .dark .workflow-card--role { background: rgba(196,165,116,.12); }
+    .ai-hands {
+      padding: 1.5rem 1.5rem 1.35rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(148,163,184,.22);
+      background: rgba(255,255,255,.92);
+      margin-bottom: 1.5rem;
+    }
+    .dark .ai-hands { background: #192735; border-color: rgba(255,255,255,.08); }
+    .ai-hands-list {
+      margin: 0.85rem 0 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: 0.45rem;
+      color: #475569;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+    }
+    .dark .ai-hands-list { color: #94a3b8; }
+    .ai-hands-list li::marker { color: var(--summon-bronze, #c4a574); }
+    .faction-scroll { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 640px) { .faction-scroll { grid-template-columns: repeat(3, 1fr); } }
+    .demo-video-card { width: 100%; max-width: min(1218px, 100%); }
+    .demo-video-frame {
+      background: #020617;
+      aspect-ratio: 1218 / 834;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+    }
+    .demo-video-card video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #020617;
+    }
+    #mobile-work-wrapper.is-active #mobile-work-header { background-color: #4f46e5; padding-top: .75rem; padding-bottom: .75rem; }
+    #mobile-work-wrapper.is-active #mobile-work-link,
+    #mobile-work-wrapper.is-active #mobile-work-toggle,
+    #mobile-work-wrapper.is-active #mobile-work-toggle span { color: #fff !important; }
+    #mobile-work-wrapper.is-active #mobile-work-dropdown-content { background-color: #818cf8; }
+    .dark #mobile-work-wrapper.is-active #mobile-work-dropdown-content { background-color: #5c54f9; }
+    #mobile-work-wrapper.is-active .mobile-work-link { color: #fff !important; }
+    .highlight-quote { border-left: 3px solid var(--summon-bronze); padding-left: 1.25rem; font-style: italic; color: #cbd5e1; }
+
+    .balance-practice-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 900px) {
+      .balance-practice-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 1.75rem;
+        align-items: stretch;
+      }
+    }
+
+    .balance-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: center;
+    }
+
+    .balance-card-label {
+      margin: 0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--summon-bronze);
+    }
+
+    .balance-card-img {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      border-radius: 1rem;
+    }
+
+    .balance-card-stat {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f8fafc;
+    }
+
+    .balance-problem {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 1.75rem;
+      padding: 1.25rem 0.25rem;
+      max-width: 22rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (min-width: 900px) {
+      .balance-problem {
+        padding: 0.35rem 0.5rem 0.5rem;
+        max-width: none;
+        gap: 0;
+      }
+    }
+
+    .balance-problem-text {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      max-width: 28ch;
+    }
+
+    @media (min-width: 900px) {
+      .balance-problem-text {
+        font-size: 0.9375rem;
+        max-width: none;
+      }
+    }
+
+    .balance-outcome {
+      margin-top: 1.5rem;
+      margin-left: auto;
+      margin-right: auto;
+      margin-bottom: 0;
+      max-width: 22rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Must come after base .balance-outcome so margin-top is not overridden */
+    @media (min-width: 900px) {
+      .balance-outcome {
+        margin-top: 6.25rem; /* ~100px below problem copy */
+      }
+    }
+
+    .balance-practice {
+      margin-bottom: 3.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .balance-practice {
+        margin-bottom: 4.5rem;
+      }
+    }
+
+    .balance-outcome-stat {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--summon-bronze);
+      line-height: 1.15;
+    }
+
+    .balance-outcome-support {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: #64748b;
+      max-width: 26rem;
+    }
+
+    .balance-outcome-punch {
+      margin: 0.15rem 0 0;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #f1f5f9;
+      line-height: 1.3;
+    }
+
+    .support-features {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .support-features {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem 2.5rem;
+        align-items: start;
+      }
+    }
+
+    .support-feature {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .support-feature-btn {
+      display: block;
+      width: auto;
+      height: 5.5rem;
+      max-width: 22rem;
+      object-fit: contain;
+      object-position: left center;
+    }
+
+    .support-feature-heading {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f8fafc;
+    }
+
+    .support-feature-copy {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      max-width: 36rem;
+    }
+
+    .support-feature-shot {
+      overflow: hidden;
+      border-radius: 1rem;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .support-feature-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .iter-practice-title {
+      margin: 0 0 1.75rem;
+      text-align: center;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--summon-bronze, #c4a574);
+    }
+    .iter-case {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      margin-bottom: 2.75rem;
+    }
+    @media (min-width: 900px) {
+      .iter-case {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 2rem 2.5rem;
+      }
+      .iter-case--flip { direction: rtl; }
+      .iter-case--flip > * { direction: ltr; }
+    }
+    .iter-case-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .iter-case-label {
+      margin: 0;
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--summon-bronze, #c4a574);
+    }
+    .iter-case-meta p {
+      margin: 0;
+      color: #64748b;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    .dark .iter-case-meta p { color: #94a3b8; }
+    .iter-case-step {
+      display: grid;
+      gap: 0.2rem;
+    }
+    .iter-case-step strong {
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .dark .iter-case-step strong { color: #64748b; }
+    .iter-case-highlight {
+      margin: 0.25rem 0 0;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--summon-bronze, #c4a574);
+      font-style: italic;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: #1e293b;
+      font-weight: 500;
+    }
+    .dark .iter-case-highlight { color: #e2e8f0; }
+    .iter-takeaway {
+      margin: 0.5rem auto 0;
+      max-width: 36rem;
+      text-align: center;
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0.01em;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+    .dark .iter-takeaway { color: #f1f5f9; }
+    .support-feature-highlight {
+      margin: 0;
+      padding-left: 0.85rem;
+      border-left: 2px solid var(--summon-bronze);
+      font-size: 0.875rem;
+      font-weight: 600;
+      font-style: italic;
+      color: #e8d5b5;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body class="bg-background-dark font-display text-slate-300 antialiased selection:bg-primary selection:text-white">
+  <div class="relative flex min-h-screen flex-col">
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="site-header-left">
+          <a class="site-logo-link" href="index.html" aria-label="Home">
+            <div data-icon="logo" class="site-logo-mark"></div>
+          </a>
+          <button id="theme-toggle"
+            class="flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-[#111418] dark:text-white theme__icon"
+            data-i18n-aria-label="nav.toggleTheme" aria-label="Toggle Theme">
+            <span></span><span><span></span><span></span><span></span><span></span></span><span></span>
+          </button>
+        </div>
+        <nav class="site-header-nav" aria-label="Primary">
+          <a href="work.html" data-i18n="nav.work">Work</a>
+          <a href="resume.html" data-i18n="nav.approach">Resume</a>
+          <a href="about-me.html" data-i18n="nav.about">About</a>
+        </nav>
+        <div class="site-header-right">
+          <div class="lang-stack" aria-label="Language">
+            <button type="button" class="lang-stack-btn lang-stack-primary" aria-expanded="false" aria-haspopup="true"
+              data-i18n-aria-label="nav.switchLanguage" aria-label="Switch Language">
+              <span class="lang-stack-current">EN</span>
+            </button>
+            <div class="lang-stack-panel">
+              <button type="button" class="lang-stack-btn lang-stack-secondary" data-lang="de">DE</button>
+            </div>
+          </div>
+          <a href="contact.html" class="site-header-talk">
+            <span data-i18n="nav.letsTalk">Let's talk</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">north_east</span>
+          </a>
+          <button id="menu-button" class="md:hidden flex items-center justify-center p-2 text-slate-900 dark:text-white" aria-label="Menu">
+            <span class="material-symbols-outlined text-[28px]">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="mobile-menu" class="hidden fixed inset-0 z-[110] bg-white dark:bg-[#101922] flex flex-col items-center justify-center gap-8">
+      <button id="close-menu" class="absolute top-6 right-6 text-slate-900 dark:text-white">
+        <span class="material-symbols-outlined text-4xl">close</span>
+      </button>
+      <nav class="flex flex-col items-center gap-6 text-2xl font-bold w-full">
+        <div id="mobile-work-wrapper" class="w-full flex flex-col items-center transition-colors duration-300">
+          <div id="mobile-work-header" class="flex items-center justify-center w-full gap-5 transition-all duration-300">
+            <a href="work.html" id="mobile-work-link" class="text-slate-900 dark:text-white hover:text-primary transition-colors text-2xl font-bold" data-i18n="nav.work">Work</a>
+            <button id="mobile-work-toggle" class="flex items-center justify-center w-8 h-8 text-slate-900 dark:text-white hover:text-primary transition-colors" aria-label="Toggle case studies">
+              <span id="mobile-work-chevron" class="material-symbols-outlined text-[22px] transition-transform duration-300">expand_more</span>
+            </button>
+          </div>
+          <div id="mobile-work-dropdown" class="overflow-hidden transition-all duration-400 ease-in-out w-full" style="max-height: 0px;">
+            <div id="mobile-work-dropdown-content" class="flex flex-col gap-1 text-base font-medium text-center transition-colors duration-300 py-4">
+              <a href="case-study-summon.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors" data-i18n="summon.navTitle">Summon the Ancients</a>
+              <a href="case-study-babusgatos.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors" data-i18n="babusgatos.navTitle">Bakery Live Tracker</a>
+              <a href="case-study-foldvary.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">Földvary.com</a>
+              <a href="case-study-ewa.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">eWa App</a>
+              <a href="case-study-styleguide.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">foeldvary.com</a>
+              <a href="case-study-shadow.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">Shadow Cartels</a>
+              <a href="case-study-siemens.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">Siemens</a>
+              <a href="case-study-greent.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">Greentube</a>
+              <a href="case-study-amatic.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">Amatic</a>
+              <a href="case-study-funworld.html" class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors">Funworld</a>
+            </div>
+          </div>
+        </div>
+        <a href="resume.html" class="text-slate-900 dark:text-white hover:text-primary transition-colors" data-i18n="nav.approach">Resume</a>
+        <a href="about-me.html" class="text-slate-900 dark:text-white hover:text-primary transition-colors" data-i18n="nav.about">About</a>
+        <a href="contact.html" class="btn-sweep-primary px-8 py-3 rounded-xl" data-i18n="nav.letsTalk">Let's Talk</a>
+      </nav>
+    </div>
+
+    <main id="content-wrapper" class="relative z-10 bg-white dark:bg-background-dark transition-colors duration-300">
+      <!-- 01 HERO -->
+      <div id="hero-panel" class="stack-panel bg-black">
+        <section id="hero-section" aria-label="Summon the Ancients">
+          <div class="hero-media" aria-hidden="true">
+            <img class="hero-media-img" src="img/summon/hero.webp" alt="" decoding="async" />
+            <div class="hero-media-overlay"></div>
+          </div>
+          <div class="hero-content">
+            <img class="hero-logo" src="img/summon/summon-logo.webp" alt="Summon the Ancients" width="516" height="260" decoding="async" />
+            <h1 class="hero-headline" data-i18n="summon.heroTitleAccent">From Game Concept to Playable Multiplayer Experience</h1>
+            <p class="hero-lede" data-i18n="summon.heroLede">A fantasy card-battle R&amp;D project exploring game systems, UX/UI, multiplayer and AI-assisted production.</p>
+            <div class="hero-tags">
+              <span class="summon-chip" data-i18n="summon.heroTag1">Game System</span>
+              <span class="summon-chip" data-i18n="summon.heroTag2">UX/UI</span>
+              <span class="summon-chip" data-i18n="summon.heroTag3">Multiplayer</span>
+              <span class="summon-chip" data-i18n="summon.heroTag4">Mobile</span>
+              <span class="summon-chip" data-i18n="summon.heroTag5">AI-Assisted</span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <!-- 02 PRODUCT VISION -->
+      <div class="stack-panel stack-panel--expand summon-dark" style="z-index: 2;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <div class="space-y-6">
+              <p class="text-[10px] font-bold summon-accent uppercase tracking-widest" data-i18n="summon.visionTag">Product Vision</p>
+              <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight italic uppercase break-words" data-i18n="summon.visionTitle">Designing a Game, Not Just an Interface</h2>
+              <div class="space-y-4 summon-muted text-sm sm:text-lg leading-relaxed">
+                <p data-i18n="summon.visionText1">The starting point was intentionally ambitious: create an original card-battle system that feels easy to understand at first glance while still supporting meaningful tactical decisions.</p>
+                <p data-i18n="summon.visionText2">The game needed more than attractive cards. It required a coherent rule system, resource economy, battlefield logic, faction identities, readable states, responsive layouts and enough technical structure to support multiplayer play.</p>
+                <p data-i18n="summon.visionText3">I approached it as a product rather than a collection of screens. Every visual decision had to connect back to gameplay, feedback, state or player choice.</p>
+              </div>
+              <p class="highlight-quote text-sm sm:text-base" data-i18n="summon.visionHighlight">This was a game-system design problem before it was a UI problem.</p>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <span class="summon-chip" data-i18n="summon.visionChip1">6 Tactical Lanes</span>
+                <span class="summon-chip" data-i18n="summon.visionChip2">5 Resource Systems</span>
+                <span class="summon-chip" data-i18n="summon.visionChip3">Elemental + Historical Factions</span>
+                <span class="summon-chip" data-i18n="summon.visionChip4">Single Player + Multiplayer</span>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <figure class="glass-panel rounded-2xl overflow-hidden border border-white/10 m-0">
+                <img src="img/summon/faction-select.webp" alt="Faction selection screen" class="w-full h-auto object-cover" loading="lazy" />
+                <figcaption class="px-4 py-3 text-xs text-slate-400" data-i18n="summon.visionCaptionFaction">Faction selection</figcaption>
+              </figure>
+              <figure class="glass-panel rounded-2xl overflow-hidden border border-white/10 m-0">
+                <img src="img/summon/battle-board.webp" alt="Battle board overview" class="w-full h-auto object-cover" loading="lazy" />
+                <figcaption class="px-4 py-3 text-xs text-slate-400" data-i18n="summon.visionCaptionBattle">Battle board</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="mt-16 sm:mt-20 pt-10 border-t border-white/10">
+            <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight italic uppercase mb-4" data-i18n="summon.expandTitle">Expanding the World</h3>
+            <p class="summon-muted text-sm sm:text-base leading-relaxed max-w-3xl mb-8" data-i18n="summon.expandText">The faction architecture was designed to grow beyond the current roster. Future factions are planned as mechanically and visually distinct factions rather than simple cosmetic variations.</p>
+            <div class="faction-scroll">
+              <figure class="m-0 overflow-hidden rounded-2xl">
+                <img src="img/summon/amazon-hero.webp" alt="Amazon faction hero" class="w-full h-auto object-cover" loading="lazy" />
+              </figure>
+              <figure class="m-0 overflow-hidden rounded-2xl">
+                <img src="img/summon/celt-hero.webp" alt="Celt faction hero" class="w-full h-auto object-cover" loading="lazy" />
+              </figure>
+              <figure class="m-0 overflow-hidden rounded-2xl">
+                <img src="img/summon/babylon-hero.webp" alt="Babylon faction hero" class="w-full h-auto object-cover" loading="lazy" />
+              </figure>
+            </div>
+          </div>
+        </section>
+      </div>
+      <!-- 03 GAME SYSTEM & BALANCE -->
+      <div class="stack-panel stack-panel--expand summon-dark" style="z-index: 3;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14 space-y-4">
+            <p class="text-[10px] font-bold summon-accent uppercase tracking-widest" data-i18n="summon.systemTag">System Design</p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight italic uppercase break-words" data-i18n="summon.systemTitle">Balancing Power, Tempo and Counterplay</h2>
+            <div class="space-y-3 summon-muted text-sm sm:text-base leading-relaxed">
+              <p data-i18n="summon.systemIntro1">Building the game meant designing an interconnected economy rather than balancing isolated cards. Cost, Attack, Life, timing and special abilities all affect tempo, board control and the opponent’s ability to respond.</p>
+              <p data-i18n="summon.systemIntro2">The goal was not mathematical symmetry. Each faction needed a clear identity, distinct strengths and weaknesses, and enough counterplay to keep powerful mechanics from turning into automatic wins.</p>
+            </div>
+          </div>
+
+          <div class="resource-grid mb-12">
+            <article class="resource-card">
+              <img src="img/summon/logo-air.webp" alt="Air resource" loading="lazy" />
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider" data-i18n="summon.resAirTitle">Air</h3>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.resAirText">Mobility, control and tactical distribution.</p>
+            </article>
+            <article class="resource-card">
+              <img src="img/summon/logo-water.webp" alt="Water resource" loading="lazy" />
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider" data-i18n="summon.resWaterTitle">Water</h3>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.resWaterText">Defense, manipulation and resilience.</p>
+            </article>
+            <article class="resource-card">
+              <img src="img/summon/logo-fire.webp" alt="Fire resource" loading="lazy" />
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider" data-i18n="summon.resFireTitle">Fire</h3>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.resFireText">Direct damage, aggression and pressure.</p>
+            </article>
+            <article class="resource-card">
+              <img src="img/summon/logo-earth.webp" alt="Earth resource" loading="lazy" />
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider" data-i18n="summon.resEarthTitle">Earth</h3>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.resEarthText">Healing, growth and durable creatures.</p>
+            </article>
+            <article class="resource-card">
+              <div class="flex gap-2 items-center justify-center">
+                <img src="img/summon/logo-roman.webp" alt="Roman insignia" style="width:2.5rem;height:2.5rem;object-fit:contain;" loading="lazy" />
+                <img src="img/summon/logo-hun.webp" alt="Hun insignia" style="width:2.5rem;height:2.5rem;object-fit:contain;" loading="lazy" />
+              </div>
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider" data-i18n="summon.resSpecialTitle">Special</h3>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.resSpecialText">Faction-specific mechanics and historical identities.</p>
+            </article>
+          </div>
+
+          <div class="decision-cards mb-12">
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">scale</span></div>
+              <div>
+                <p class="text-[10px] font-bold summon-accent uppercase tracking-widest mb-1">01</p>
+                <h3 class="text-sm font-bold text-white leading-snug" data-i18n="summon.balance1Title">Cost to Value</h3>
+              </div>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.balance1Text">Powerful effects must justify their resource cost and timing.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">swap_horiz</span></div>
+              <div>
+                <p class="text-[10px] font-bold summon-accent uppercase tracking-widest mb-1">02</p>
+                <h3 class="text-sm font-bold text-white leading-snug" data-i18n="summon.balance2Title">Counterplay</h3>
+              </div>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.balance2Text">Strong mechanics should still leave the opponent meaningful ways to respond.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">speed</span></div>
+              <div>
+                <p class="text-[10px] font-bold summon-accent uppercase tracking-widest mb-1">03</p>
+                <h3 class="text-sm font-bold text-white leading-snug" data-i18n="summon.balance3Title">Tempo</h3>
+              </div>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.balance3Text">Early advantage should matter without automatically deciding the match.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">snowing</span></div>
+              <div>
+                <p class="text-[10px] font-bold summon-accent uppercase tracking-widest mb-1">04</p>
+                <h3 class="text-sm font-bold text-white leading-snug" data-i18n="summon.balance4Title">Snowball Control</h3>
+              </div>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.balance4Text">Resource growth and repeatable effects need limits to prevent runaway advantage.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">diversity_3</span></div>
+              <div>
+                <p class="text-[10px] font-bold summon-accent uppercase tracking-widest mb-1">05</p>
+                <h3 class="text-sm font-bold text-white leading-snug" data-i18n="summon.balance5Title">Faction Identity</h3>
+              </div>
+              <p class="text-xs summon-muted leading-relaxed" data-i18n="summon.balance5Text">Each faction should solve problems differently rather than becoming a visual reskin.</p>
+            </article>
+          </div>
+
+          <div class="balance-practice pt-4">
+            <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10 space-y-3">
+              <p class="text-[10px] font-bold summon-accent uppercase tracking-widest" data-i18n="summon.balancePracticeTag">Balance in Practice</p>
+              <h3 class="text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight italic uppercase break-words" data-i18n="summon.balancePracticeTitle">Astral Guard — Keep the Identity, Restore Counterplay</h3>
+            </div>
+
+            <div class="balance-practice-grid">
+              <figure class="balance-card m-0">
+                <p class="balance-card-label" data-i18n="summon.balanceBeforeLabel">Before</p>
+                <img src="img/summon/astral-guard-old.webp" alt="Astral Guard before balance change — 18 Life" class="balance-card-img" loading="lazy" />
+                <p class="balance-card-stat" data-i18n="summon.balanceBeforeStat">18 Life</p>
+              </figure>
+
+              <div class="balance-problem">
+                <div class="balance-problem-copy">
+                  <p class="text-[10px] font-bold summon-accent uppercase tracking-widest mb-3" data-i18n="summon.balanceProblemLabel">The Problem</p>
+                  <p class="balance-problem-text" data-i18n="summon.balanceProblemText">High survivability combined with repeated resource denial could suppress the opponent’s ability to play cards. The mechanic was thematically strong, but created a soft lock with too little meaningful counterplay.</p>
+                </div>
+                <div class="balance-outcome">
+                  <p class="balance-outcome-stat" data-i18n="summon.balanceHighlightStat">18 Life → 10 Life</p>
+                  <p class="balance-outcome-support" data-i18n="summon.balancePracticeOutcome">Lower survivability created a realistic response window.</p>
+                  <p class="balance-outcome-punch" data-i18n="summon.balanceHighlightLine">Same identity. More counterplay.</p>
+                </div>
+              </div>
+
+              <figure class="balance-card m-0">
+                <p class="balance-card-label" data-i18n="summon.balanceAfterLabel">After</p>
+                <img src="img/summon/astral-guard.webp" alt="Astral Guard after balance change — 10 Life" class="balance-card-img" loading="lazy" />
+                <p class="balance-card-stat" data-i18n="summon.balanceAfterStat">10 Life</p>
+              </figure>
+            </div>
+          </div>
+
+          <p class="highlight-quote text-sm sm:text-base max-w-3xl mx-auto" data-i18n="summon.systemHighlight">Balance became an iterative system problem: changing one value or ability can affect resource growth, board control, Hero damage and several turns that follow.</p>
+        </section>
+      </div>
+      <!-- 04 INTERFACE ARCHITECTURE -->
+      <div class="stack-panel stack-panel--expand summon-dark" style="z-index: 4;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+            <div class="space-y-6">
+              <p class="text-[10px] font-bold summon-accent uppercase tracking-widest" data-i18n="summon.uxTag">UX System</p>
+              <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight italic uppercase break-words" data-i18n="summon.uxTitle">A Battlefield with Many States — But One Clear Hierarchy</h2>
+              <div class="space-y-4 summon-muted text-sm sm:text-lg leading-relaxed">
+                <p data-i18n="summon.uxText1">The battle screen carries a large amount of information at once: two Heroes, six opposing lanes, five resource pools, a Spellbook, combat feedback, card availability and turn state.</p>
+                <p data-i18n="summon.uxText2">The UX challenge was not to remove this complexity, but to structure it so that players can quickly answer three questions: What can I do? What is happening? What should I pay attention to next?</p>
+              </div>
+              <div class="annotation-grid">
+                <div class="annotation-chip" data-i18n="summon.uxAnn1">Hero Life</div>
+                <div class="annotation-chip" data-i18n="summon.uxAnn2">Resource pools</div>
+                <div class="annotation-chip" data-i18n="summon.uxAnn3">Opponent battlefield</div>
+                <div class="annotation-chip" data-i18n="summon.uxAnn4">Player battlefield</div>
+                <div class="annotation-chip" data-i18n="summon.uxAnn5">Spellbook</div>
+                <div class="annotation-chip" data-i18n="summon.uxAnn6">Combat Chronicle</div>
+                <div class="annotation-chip" data-i18n="summon.uxAnn7">Turn state</div>
+                <div class="annotation-chip" data-i18n="summon.uxAnn8">Deployable lanes</div>
+              </div>
+            </div>
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-white/10 m-0">
+              <img src="img/summon/battle-board.webp" alt="Annotated battle board" class="w-full h-auto object-cover" loading="lazy" />
+            </figure>
+          </div>
+
+          <div class="states-overview mt-16 sm:mt-20 pt-10 border-t border-white/10">
+            <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight italic uppercase mb-4" data-i18n="summon.statesTitle">State Before Decoration</h3>
+            <div class="space-y-3 summon-muted text-sm sm:text-base leading-relaxed max-w-3xl mb-8">
+              <p data-i18n="summon.statesText">Cards communicate whether they are playable, unavailable, waiting for resolution or blocked by insufficient resources. Battlefield slots communicate valid placement, while Hero Life, resources and turn state remain continuously visible.</p>
+              <p data-i18n="summon.statesText2">The goal was to make important states readable before relying on decorative styling.</p>
+            </div>
+            <div class="states-layout">
+              <figure class="state-item state-item--hero">
+                <figcaption class="state-item-label" data-i18n="summon.statesCap2">Hero Life</figcaption>
+                <img src="img/summon/ingame-hero.webp" alt="Hero Life shown in game context" loading="lazy" />
+              </figure>
+
+              <div class="states-stack">
+                <figure class="state-item">
+                  <figcaption class="state-item-label" data-i18n="summon.statesCap1">Valid Deployment</figcaption>
+                  <img src="img/summon/empty-board.webp" alt="Valid deployment slots on an empty board" loading="lazy" />
+                </figure>
+                <figure class="state-item state-item--strip">
+                  <figcaption class="state-item-label" data-i18n="summon.statesCap3">Resource State</figcaption>
+                  <img src="img/summon/spell-counter.webp" alt="Resource and spell counter state" loading="lazy" />
+                </figure>
+                <figure class="state-item">
+                  <figcaption class="state-item-label" data-i18n="summon.statesCap4">Card Availability</figcaption>
+                  <img src="img/summon/card-states.webp" alt="Card availability states — available and unavailable" loading="lazy" />
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-support mt-16 sm:mt-20 pt-10 border-t border-white/10">
+            <div class="max-w-3xl mb-10 space-y-4">
+              <p class="text-[10px] font-bold summon-accent uppercase tracking-widest" data-i18n="summon.supportTag">Player Support</p>
+              <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight italic uppercase break-words" data-i18n="summon.supportTitle">Supporting the Player Without Taking Control Away</h3>
+              <p class="summon-muted text-sm sm:text-base leading-relaxed" data-i18n="summon.supportIntro">Complex strategy systems should not require players to remember everything or always know the optimal next step. I added optional support features that reduce uncertainty while preserving player agency.</p>
+            </div>
+
+            <div class="support-features">
+              <article class="support-feature">
+                <img src="img/summon/getadvice-button.webp" alt="Get Advice button" class="support-feature-btn" loading="lazy" />
+                <h4 class="support-feature-heading" data-i18n="summon.supportAdviceTitle">Get Advice</h4>
+                <p class="support-feature-copy" data-i18n="summon.supportAdviceText">When a player is unsure what to do next, the game surfaces a contextual recommendation and highlights a valid card without taking control away from the player.</p>
+                <figure class="support-feature-shot m-0">
+                  <img src="img/summon/desktop%20get%20advice.webp" alt="Desktop Get Advice recommendation highlighting a suggested card" class="w-full h-auto" loading="lazy" />
+                </figure>
+                <p class="support-feature-highlight" data-i18n="summon.supportAdviceHighlight">Guidance without automation.</p>
+              </article>
+
+              <article class="support-feature">
+                <img src="img/summon/show-enemy-cards-button.webp" alt="Show enemy cards button" class="support-feature-btn" loading="lazy" />
+                <h4 class="support-feature-heading" data-i18n="summon.supportHistoryTitle">Opponent Card History</h4>
+                <p class="support-feature-copy" data-i18n="summon.supportHistoryText">Players can switch the Spellbook into an opponent view to review cards that have already been revealed during the match instead of relying on memory alone.</p>
+                <figure class="support-feature-shot m-0">
+                  <img src="img/summon/show-enemy-cards.webp" alt="Opponent card history in the Spellbook with unrevealed cards still hidden" class="w-full h-auto" loading="lazy" />
+                </figure>
+                <p class="support-feature-highlight" data-i18n="summon.supportHistoryHighlight">Reduce cognitive load without revealing hidden information.</p>
+              </article>
+            </div>
+
+            <p class="highlight-quote text-sm sm:text-base max-w-3xl mt-10" data-i18n="summon.supportClosing">The system helps the player think — it does not play for them.</p>
+          </div>
+        </section>
+      </div>
+      <!-- 05 MOBILE -->
+      <div class="stack-panel stack-panel--expand bg-white dark:bg-background-dark" style="z-index: 5;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24 space-y-10 sm:space-y-12">
+          <div class="mobile-intro">
+            <div class="mobile-intro-copy space-y-5">
+              <p class="text-[10px] font-bold text-primary uppercase tracking-widest" data-i18n="summon.mobileTag">Responsive UX</p>
+              <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight italic uppercase break-words" data-i18n="summon.mobileTitle">Mobile Required a Rethink — Not a Resize</h2>
+              <div class="space-y-4 text-slate-600 dark:text-slate-400 text-sm sm:text-lg leading-relaxed">
+                <p data-i18n="summon.mobileText1">The desktop interface could not simply be scaled down. A card game presents too much simultaneous information for that approach.</p>
+                <p data-i18n="summon.mobileText2">Mobile required a different hierarchy: battlefield first, active cards second, supporting controls only when needed. Navigation, Spellbook behavior, card previews and Help were therefore redesigned around touch interaction and limited screen space.</p>
+              </div>
+            </div>
+            <figure class="mobile-intro-preview glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10">
+              <img src="img/summon/mobile-card-preview.webp" alt="Selected card preview above the Spellbook — detail on demand while touch targets stay reachable" loading="lazy" />
+            </figure>
+          </div>
+
+          <figure class="mobile-battle-compare glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10">
+            <img src="img/summon/desktop-vs-mobile-battle.webp" alt="Desktop versus mobile battlefield layout — battle state kept visually dominant" loading="lazy" />
+          </figure>
+
+          <div class="mobile-principles">
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">sports_esports</span></div>
+              <h3 class="font-bold text-slate-900 dark:text-white" data-i18n="summon.mobileD1Title">Prioritise the Battle</h3>
+              <p class="text-slate-600 dark:text-slate-400" data-i18n="summon.mobileD1Text">Keep the current decision and battlefield state visually dominant.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">touch_app</span></div>
+              <h3 class="font-bold text-slate-900 dark:text-white" data-i18n="summon.mobileD2Title">Touch-First Card Selection</h3>
+              <p class="text-slate-600 dark:text-slate-400" data-i18n="summon.mobileD2Text">Cards need enough space and separation to support deliberate touch interaction.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">zoom_in</span></div>
+              <h3 class="font-bold text-slate-900 dark:text-white" data-i18n="summon.mobileD3Title">Detail on Demand</h3>
+              <p class="text-slate-600 dark:text-slate-400" data-i18n="summon.mobileD3Text">Card details appear when needed without permanently occupying valuable screen space.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">menu_open</span></div>
+              <h3 class="font-bold text-slate-900 dark:text-white" data-i18n="summon.mobileD4Title">Secondary UI Moves Away</h3>
+              <p class="text-slate-600 dark:text-slate-400" data-i18n="summon.mobileD4Text">Help and Options remain accessible without competing with the core gameplay.</p>
+            </article>
+          </div>
+
+          <p class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 border-l-2 border-primary pl-4 italic max-w-3xl" data-i18n="summon.mobileHighlight">Responsive design solved dimensions. Mobile product design solved priorities.</p>
+        </section>
+      </div>
+      <!-- 06 HELP & LEARNABILITY -->
+      <div class="stack-panel stack-panel--expand bg-white dark:bg-background-dark" style="z-index: 6;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="text-center max-w-3xl mx-auto mb-12 space-y-4">
+            <p class="text-[10px] font-bold text-primary uppercase tracking-widest" data-i18n="summon.helpTag">Learnability</p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight italic uppercase break-words" data-i18n="summon.helpTitle">Teaching a Complex System Without Stopping the Game</h2>
+            <div class="space-y-3 text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
+              <p data-i18n="summon.helpIntro1">Summon combines resources, card types, faction mechanics, keywords, lane rules and combat timing. A one-time onboarding overlay would not be enough.</p>
+              <p data-i18n="summon.helpIntro2">I designed the Help system as a permanent reference players can return to whenever they need clarification.</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-14">
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 m-0">
+              <img src="img/summon/help%20book.webp" alt="Desktop help book" class="w-full h-auto object-cover" loading="lazy" />
+            </figure>
+            <div class="space-y-4">
+              <p class="text-[10px] font-bold text-primary uppercase tracking-widest" data-i18n="summon.helpDesktopLabel">Desktop</p>
+              <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-lg leading-relaxed" data-i18n="summon.helpDesktopText">On desktop, the documentation behaves like an illustrated rulebook. Persistent chapter navigation keeps the structure visible while individual pages explain rules with examples and diagrams.</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+            <div class="order-2 lg:order-1 space-y-4">
+              <p class="text-[10px] font-bold text-primary uppercase tracking-widest" data-i18n="summon.helpMobileLabel">Mobile</p>
+              <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-lg leading-relaxed" data-i18n="summon.helpMobileText">On mobile, the book metaphor was deliberately abandoned. The same content becomes a section-based navigation system with large touch targets, persistent category access and focused reading pages.</p>
+              <p class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 border-l-2 border-primary pl-4 italic" data-i18n="summon.helpHighlight">The content stayed consistent. The interaction model changed with the device.</p>
+            </div>
+            <div class="order-1 lg:order-2 grid sm:grid-cols-2 gap-4">
+              <figure class="glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 m-0">
+                <img src="img/summon/mobile-help-main.webp" alt="Mobile help main" class="w-full h-auto object-cover" loading="lazy" />
+              </figure>
+              <figure class="glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 m-0">
+                <img src="img/summon/mobile-help.webp" alt="Mobile help detail" class="w-full h-auto object-cover" loading="lazy" />
+              </figure>
+            </div>
+          </div>
+        </section>
+      </div>
+      <!-- 07 MULTIPLAYER -->
+      <div class="stack-panel stack-panel--expand summon-dark" style="z-index: 7;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start mb-12">
+            <div class="space-y-6">
+              <p class="text-[10px] font-bold summon-accent uppercase tracking-widest" data-i18n="summon.mpTag">Real-Time Product Logic</p>
+              <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight italic uppercase break-words" data-i18n="summon.mpTitle">From Solo Game to Shared State</h2>
+              <div class="space-y-4 summon-muted text-sm sm:text-lg leading-relaxed">
+                <p data-i18n="summon.mpText1">Adding multiplayer changed the game from a local experience into a shared product flow. Two players now need to enter the same match, choose their factions, become ready and stay aligned around the same game state.</p>
+                <p data-i18n="summon.mpText2">Players can either enter a <strong>Quick Match</strong> and be paired automatically, or create a private game and share a room code with a specific opponent.</p>
+                <p data-i18n="summon.mpText3">Once both players are connected, each chooses a faction independently. The match begins only when both sides are ready.</p>
+              </div>
+            </div>
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-white/10 m-0">
+              <img src="img/summon/multiplayer.webp" alt="Multiplayer match" class="w-full h-auto object-cover" loading="lazy" />
+            </figure>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4 mb-12">
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-white/10 m-0">
+              <img src="img/summon/multiplayer-lobby.webp" alt="Multiplayer lobby — Quick Match or private room" class="w-full h-auto object-cover" loading="lazy" />
+            </figure>
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-white/10 m-0">
+              <img src="img/summon/multiplayer-match.webp" alt="Multiplayer match in progress with shared game state" class="w-full h-auto object-cover" loading="lazy" />
+            </figure>
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-white/10 m-0">
+              <img src="img/summon/multiplayer-reconnect.webp" alt="Multiplayer reconnect and recovery flow" class="w-full h-auto object-cover" loading="lazy" />
+            </figure>
+          </div>
+
+          <div class="arch-accordion mb-10">
+            <details>
+              <summary><span data-i18n="summon.mpAcc1Title">Match Creation &amp; Joining</span><span class="material-symbols-outlined chevron">expand_more</span></summary>
+              <div class="arch-body" data-i18n="summon.mpAcc1Body">Players can start a Quick Match, create a private game or join an existing session.</div>
+            </details>
+            <details>
+              <summary><span data-i18n="summon.mpAcc2Title">Turn Synchronisation</span><span class="material-symbols-outlined chevron">expand_more</span></summary>
+              <div class="arch-body" data-i18n="summon.mpAcc2Body">Actions must resolve in the same order and produce the same resulting state for both players.</div>
+            </details>
+            <details>
+              <summary><span data-i18n="summon.mpAcc3Title">State Consistency</span><span class="material-symbols-outlined chevron">expand_more</span></summary>
+              <div class="arch-body" data-i18n="summon.mpAcc3Body">Resources, Life, cards, board occupation and combat resolution need a shared source of truth.</div>
+            </details>
+            <details>
+              <summary><span data-i18n="summon.mpAcc4Title">Disconnects &amp; Recovery</span><span class="material-symbols-outlined chevron">expand_more</span></summary>
+              <div class="arch-body" data-i18n="summon.mpAcc4Body">Multiplayer introduced failure states that do not exist in local play and required explicit recovery logic.</div>
+            </details>
+            <details>
+              <summary><span data-i18n="summon.mpAcc5Title">Surrender &amp; Match Exit</span><span class="material-symbols-outlined chevron">expand_more</span></summary>
+              <div class="arch-body" data-i18n="summon.mpAcc5Body">Leaving a match is a real gameplay state and has to resolve clearly for both sides.</div>
+            </details>
+          </div>
+
+          <p class="highlight-quote text-sm sm:text-base max-w-3xl" data-i18n="summon.mpHighlight">The interface stays simple. The complexity lives behind it.</p>
+        </section>
+      </div>
+      <!-- 08 AI WORKFLOW -->
+      <div class="stack-panel stack-panel--expand bg-white dark:bg-background-dark" style="z-index: 8;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="text-center max-w-3xl mx-auto mb-12 space-y-4">
+            <p class="text-[10px] font-bold text-primary uppercase tracking-widest" data-i18n="summon.aiTag">AI-Assisted R&amp;D</p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight italic uppercase break-words" data-i18n="summon.aiTitle">AI as a Production Accelerator</h2>
+            <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed" data-i18n="summon.aiIntro">AI supported specialised parts of the production process, but it did not define the product. I used different tools for different strengths while keeping product direction, system design, evaluation, integration and final decisions under my control.</p>
+          </div>
+
+          <div class="workflow-grid mb-8">
+            <article class="workflow-card">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2" data-i18n="summon.aiOpenAITitle">OpenAI</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="summon.aiOpenAIText">Concept exploration · game rules · balance analysis · UX reasoning · system planning · iterative consultation</p>
+            </article>
+            <article class="workflow-card">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2" data-i18n="summon.aiImageTitle">Image Generation</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="summon.aiImageText">Characters · factions · card illustration · visual exploration</p>
+            </article>
+            <article class="workflow-card">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2" data-i18n="summon.aiGeminiTitle">Google Lyria / Gemini</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="summon.aiGeminiText">Music generation and soundtrack exploration</p>
+            </article>
+            <article class="workflow-card">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2" data-i18n="summon.aiFlowTitle">Google Flow</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="summon.aiFlowText">Video generation and motion exploration</p>
+            </article>
+            <article class="workflow-card">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2" data-i18n="summon.aiElevenTitle">ElevenLabs</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="summon.aiElevenText">Small sound effects and audio details</p>
+            </article>
+            <article class="workflow-card">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2" data-i18n="summon.aiCursorTitle">Cursor + Coding Models</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="summon.aiCursorText">Implementation support · debugging · refactoring · multiplayer iteration · GitHub workflow · Vercel deployment and configuration</p>
+            </article>
+          </div>
+
+          <div class="ai-hands">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider" data-i18n="summon.aiHandsTitle">Hands-On Production Work</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mt-2" data-i18n="summon.aiHandsIntro">Generated assets were only the starting point. I manually reviewed and prepared the material for production:</p>
+            <ul class="ai-hands-list">
+              <li data-i18n="summon.aiHands1">corrected visual artefacts and generation errors</li>
+              <li data-i18n="summon.aiHands2">resized and cropped assets for the interface</li>
+              <li data-i18n="summon.aiHands3">prepared card masks for animated artwork</li>
+              <li data-i18n="summon.aiHands4">adapted images for in-game animation</li>
+              <li data-i18n="summon.aiHands5">edited generated video into seamless loops</li>
+              <li data-i18n="summon.aiHands6">edited music into usable looping tracks</li>
+              <li data-i18n="summon.aiHands7">integrated visual, audio and motion assets into one coherent product</li>
+              <li data-i18n="summon.aiHands8">iterated extensively on what should be generated, what should be changed and what should remain under direct manual control</li>
+            </ul>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mt-4" data-i18n="summon.aiHandsDeploy">I also configured the project workflow around GitHub and Vercel so the game could be deployed, tested and iterated as a live web product.</p>
+          </div>
+
+          <article class="workflow-card workflow-card--role mb-10">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-2" data-i18n="summon.aiRoleTitle">My Role</h3>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed" data-i18n="summon.aiRoleText">Product direction · system design · UX/UI · art direction · tool selection · evaluation · asset preparation · integration · final decisions</p>
+          </article>
+
+          <figure class="glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 m-0 mb-8 w-full max-w-[1400px] mx-auto">
+            <img src="img/summon/ai-workflow.webp" alt="AI-assisted production workflow across tools and hand-finishing" class="w-full h-auto object-contain" loading="lazy" width="1400" height="583" />
+          </figure>
+          <p class="text-center text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 max-w-2xl mx-auto italic" data-i18n="summon.aiHighlight">AI accelerated specialised tasks. The real work was directing, evaluating, correcting and integrating those outputs into a coherent playable product.</p>
+        </section>
+      </div>
+      <!-- 09 ITERATION -->
+      <div class="stack-panel stack-panel--expand bg-white dark:bg-background-dark" style="z-index: 9;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="text-center max-w-3xl mx-auto mb-12 space-y-4">
+            <p class="text-[10px] font-bold text-primary uppercase tracking-widest" data-i18n="summon.iterTag">Design Through Iteration</p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight italic uppercase break-words" data-i18n="summon.iterTitle">Build, Play, Observe, Adjust</h2>
+            <div class="space-y-3 text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed">
+              <p data-i18n="summon.iterIntro1">A playable system reveals problems that static design cannot. Rules that looked reasonable on paper produced unexpected combinations. Mobile layouts exposed interaction-density and prioritisation issues. Multiplayer introduced shared-state and feedback problems that did not exist in single-player mode.</p>
+              <p data-i18n="summon.iterIntro2">Each problem became another iteration: build, test, observe, adjust and repeat.</p>
+            </div>
+          </div>
+
+          <div class="decision-cards mb-12">
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">balance</span></div>
+              <div><p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">01</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="summon.iter1Title">Game Balance</h3></div>
+              <p class="text-xs text-slate-600 dark:text-slate-400" data-i18n="summon.iter1Text">Adjust costs, Life, Attack and abilities when combinations create excessive advantage or hard locks.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">smartphone</span></div>
+              <div><p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">02</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="summon.iter2Title">Mobile UX</h3></div>
+              <p class="text-xs text-slate-600 dark:text-slate-400" data-i18n="summon.iter2Text">Restructure interaction instead of forcing desktop layouts into smaller dimensions.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">visibility</span></div>
+              <div><p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">03</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="summon.iter3Title">Game Feedback</h3></div>
+              <p class="text-xs text-slate-600 dark:text-slate-400" data-i18n="summon.iter3Text">Make combat resolution, resource changes and card effects visible.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">sync_problem</span></div>
+              <div><p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">04</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="summon.iter4Title">Multiplayer States</h3></div>
+              <p class="text-xs text-slate-600 dark:text-slate-400" data-i18n="summon.iter4Text">Test both player perspectives, make turn ownership explicit and resolve disconnect, recovery and shared-state edge cases.</p>
+            </article>
+            <article class="decision-card">
+              <div class="decision-card-icon"><span class="material-symbols-outlined">palette</span></div>
+              <div><p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">05</p>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white" data-i18n="summon.iter5Title">UI Consistency</h3></div>
+              <p class="text-xs text-slate-600 dark:text-slate-400" data-i18n="summon.iter5Text">Keep factions visually distinctive while preserving one shared interaction language.</p>
+            </article>
+          </div>
+
+          <p class="iter-practice-title" data-i18n="summon.iterPracticeTitle">Iteration in Practice</p>
+
+          <article class="iter-case">
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 m-0">
+              <img src="img/summon/iteration-before-after.webp" alt="Mobile Help before and after — from dense rulebook layout to touch-first navigation" class="w-full h-auto object-contain" loading="lazy" />
+            </figure>
+            <div class="iter-case-meta">
+              <p class="iter-case-label" data-i18n="summon.iterCase1Label">Mobile UX Iteration</p>
+              <p data-i18n="summon.iterCase1Text1">The first mobile version reused the desktop rulebook metaphor too directly. Although the content was available, the interface became dense and difficult to operate comfortably on a small touch screen.</p>
+              <p data-i18n="summon.iterCase1Text2">The revised version replaced the scaled-down book with dedicated mobile navigation, larger touch targets and a clearer information hierarchy.</p>
+              <p class="iter-case-highlight" data-i18n="summon.iterCase1Highlight">The problem was not visual scale. It was interaction density.</p>
+            </div>
+          </article>
+
+          <article class="iter-case iter-case--flip">
+            <figure class="glass-panel rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 m-0">
+              <img src="img/summon/multiplayer-debug.webp" alt="Multiplayer disconnect edge case — opponent left feedback and return to menu" class="w-full h-auto object-contain" loading="lazy" />
+            </figure>
+            <div class="iter-case-meta">
+              <p class="iter-case-label" data-i18n="summon.iterCase2Label">Multiplayer Edge Case</p>
+              <div class="iter-case-step">
+                <strong data-i18n="summon.iterCase2ProblemLabel">Problem</strong>
+                <p data-i18n="summon.iterCase2Problem">If one player closed the game, the opponent could remain in the match waiting for a turn that would never happen.</p>
+              </div>
+              <div class="iter-case-step">
+                <strong data-i18n="summon.iterCase2IterLabel">Iteration</strong>
+                <p data-i18n="summon.iterCase2Iter">The system was updated to detect the disconnect and surface clear feedback instead of leaving the remaining player in an ambiguous state.</p>
+              </div>
+              <div class="iter-case-step">
+                <strong data-i18n="summon.iterCase2ResultLabel">Result</strong>
+                <p data-i18n="summon.iterCase2Result">The player is informed that the opponent has left and is returned to the multiplayer menu.</p>
+              </div>
+              <p class="iter-case-highlight" data-i18n="summon.iterCase2Highlight">A technically valid state is not enough. The user also needs to understand what happened and what happens next.</p>
+            </div>
+          </article>
+
+          <p class="iter-takeaway" data-i18n="summon.iterTakeaway">Build, play, observe, adjust — then repeat.</p>
+        </section>
+      </div>
+      <!-- 10 METRICS -->
+      <div class="stack-panel bg-white dark:bg-background-dark" style="z-index: 10;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24">
+          <div class="text-center mb-12">
+            <p class="text-[10px] font-bold text-primary uppercase tracking-widest mb-3" data-i18n="summon.metricsTag">Result</p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight italic uppercase" data-i18n="summon.metricsTitle">From Experiment to Playable Beta</h2>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div class="glass-panel rounded-2xl p-8 text-center border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-white/5">
+              <p class="text-4xl font-black text-primary mb-2">5</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold mb-2" data-i18n="summon.metric1Label">Resource Systems</p>
+              <p class="text-xs text-slate-500 dark:text-slate-500" data-i18n="summon.metric1Sub">Air · Water · Fire · Earth · Special</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-8 text-center border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-white/5">
+              <p class="text-4xl font-black text-primary mb-2">6</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold mb-2" data-i18n="summon.metric2Label">Tactical Battle Lanes</p>
+              <p class="text-xs text-slate-500 dark:text-slate-500" data-i18n="summon.metric2Sub">Shared battlefield structure</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-8 text-center border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-white/5">
+              <p class="text-4xl font-black text-primary mb-2" data-i18n="summon.metric3Value">3+</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold mb-2" data-i18n="summon.metric3Label">Playable Factions</p>
+              <p class="text-xs text-slate-500 dark:text-slate-500" data-i18n="summon.metric3Sub">Hun · Roman · Egypt, with further factions in development</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-8 text-center border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-white/5">
+              <p class="text-4xl font-black text-primary mb-2">3</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold mb-2" data-i18n="summon.metric4Label">Interface Languages</p>
+              <p class="text-xs text-slate-500 dark:text-slate-500" data-i18n="summon.metric4Sub">English · Deutsch · Magyar</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-8 text-center border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-white/5">
+              <p class="text-2xl sm:text-3xl font-black text-primary mb-2 leading-tight" data-i18n="summon.metric5Value">Desktop + Mobile</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold mb-2" data-i18n="summon.metric5Label">Responsive Game Experience</p>
+              <p class="text-xs text-slate-500 dark:text-slate-500" data-i18n="summon.metric5Sub">Different interaction priorities for different screen sizes</p>
+            </div>
+            <div class="glass-panel rounded-2xl p-8 text-center border border-slate-200 dark:border-white/10 bg-white/90 dark:bg-white/5">
+              <p class="text-3xl font-black text-primary mb-2" data-i18n="summon.metric6Value">~2 Weeks</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold mb-2" data-i18n="summon.metric6Label">Initial Playable Build</p>
+              <p class="text-xs text-slate-500 dark:text-slate-500" data-i18n="summon.metric6Sub">From first system concept to a functioning playable game</p>
+            </div>
+          </div>
+          <div class="mt-10 max-w-2xl mx-auto space-y-4 text-center text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p data-i18n="summon.metricsFootnote1">What began as an independent R&amp;D experiment became a working card-battle system with responsive interfaces, faction-specific mechanics, persistent rule documentation and real-time multiplayer.</p>
+            <p data-i18n="summon.metricsFootnote2">The project proved that rapid AI-assisted production can still remain design-led when system thinking, evaluation, iteration and integration stay under human control.</p>
+          </div>
+        </section>
+      </div>
+      <!-- 11 GAMEPLAY VIDEO -->
+      <div class="stack-panel stack-panel--demo summon-dark" style="z-index: 11;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24 w-full">
+          <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14 space-y-4">
+            <p class="text-[10px] font-bold summon-accent uppercase tracking-widest" data-i18n="summon.gameplayTag">Gameplay</p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight italic uppercase" data-i18n="summon.gameplayTitle">See It in Action</h2>
+            <div class="space-y-3 summon-muted text-sm sm:text-base leading-relaxed">
+              <p data-i18n="summon.gameplayIntro1">Screens explain the structure. Gameplay shows how the system behaves once cards, resources, effects and combat begin interacting in real time.</p>
+              <p data-i18n="summon.gameplayIntro2">The video follows a complete single-player flow: from splash screen and faction selection through card deployment, spell effects, opponent-card review, Help navigation and combat resolution — ending in a full Victory state and return to the main menu.</p>
+            </div>
+          </div>
+
+          <figure class="demo-video-card glass-panel rounded-2xl overflow-hidden border border-white/10 mb-8 mx-auto">
+            <div class="demo-video-frame">
+              <video
+                id="summon-gameplay-video"
+                controls
+                muted
+                playsinline
+                preload="auto"
+                width="1218"
+                height="834"
+                aria-label="Summon the Ancients gameplay case study"
+              >
+                <source src="img/summon/gameplay.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </figure>
+
+          <p class="highlight-quote text-sm sm:text-base max-w-3xl mx-auto" data-i18n="summon.gameplayHighlight">The goal was not only to design the interface, but to make every state, action and consequence readable while the game is moving.</p>
+        </section>
+      </div>
+      <!-- 12 CLOSING -->
+      <div class="stack-panel bg-white dark:bg-background-dark" style="z-index: 12;">
+        <section class="max-w-[1200px] mx-auto px-6 py-16 sm:py-24 text-center">
+          <div class="max-w-2xl mx-auto space-y-6 sm:space-y-8">
+            <p class="text-[10px] font-bold text-primary uppercase tracking-widest" data-i18n="summon.outroTag">Project Takeaway</p>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tighter italic uppercase break-words" data-i18n="summon.outroTitle">System Thinking Beyond the Screen</h2>
+            <div class="h-1 w-12 bg-primary mx-auto"></div>
+            <div class="space-y-4 text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 leading-relaxed font-light px-4">
+              <p data-i18n="summon.outroText1">Summon became more than a visual game concept. It became a practical experiment in designing an interconnected product where rules, interface, feedback, technical constraints and content continuously influence one another.</p>
+              <p data-i18n="summon.outroText2">The project reinforced an approach that also defines my professional UX/UI work: better decisions on the screen come from understanding the system behind it.</p>
+            </div>
+            <p class="text-sm sm:text-base italic text-slate-700 dark:text-slate-300 border-l-2 border-primary pl-4 text-left max-w-xl mx-auto" data-i18n="summon.outroQuote">Designing the interface was only one part of the challenge. The real work was keeping the entire system understandable, playable and coherent.</p>
+            <div class="pt-6 flex flex-col items-center justify-center gap-3 text-center">
+              <a href="https://summon-the-ancients.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn-sweep-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold uppercase tracking-widest">
+                <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+                <span data-i18n="summon.betaCta">Play the Beta</span>
+              </a>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="summon.orContinue">or continue to</p>
+              <a href="case-study-babusgatos.html" class="inline-flex items-center gap-2 text-primary font-bold hover:text-indigo-600 transition-all group text-sm sm:text-base">
+                <span data-i18n="summon.nextCaseStudy">Next: Bakery Live Tracker</span>
+                <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+    <footer id="footer-reveal" class="fixed bottom-0 left-0 w-full border-t border-slate-200 dark:border-white/10 cs-footer-bg pt-32 pb-12 overflow-hidden transition-all duration-300" style="z-index: 2;">
+      <div class="absolute inset-0 cs-footer-bg"></div>
+      <div class="absolute inset-0 z-0 pointer-events-none">
+        <img src="img/summon/hero.webp" class="w-full h-full object-cover opacity-10 dark:opacity-20 mix-blend-luminosity scale-110 blur-sm brightness-100 dark:brightness-50" alt="" />
+        <div class="absolute inset-0 cs-footer-gradient"></div>
+      </div>
+      <div class="relative z-10 max-w-[1200px] mx-auto px-4 md:px-10 flex flex-col items-center text-center">
+        <div class="mb-16">
+          <a id="footer-back-link" href="work.html" class="inline-flex items-center gap-3 text-primary font-bold hover:text-indigo-600 dark:hover:text-indigo-400 transition-all duration-700 ease-out group text-lg uppercase tracking-widest opacity-0 translate-x-12">
+            <span class="material-symbols-outlined group-hover:-translate-x-2 transition-transform">arrow_back</span>
+            <span data-i18n="shadow.backToProjects">Back to All Projects</span>
+          </a>
+        </div>
+        <div class="mb-12">
+          <h3 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 uppercase italic tracking-tighter break-words" data-i18n="footer.readyToStart">Ready to start a project?</h3>
+          <p class="text-slate-600 dark:text-slate-400 text-xl max-w-2xl mx-auto leading-relaxed" data-i18n="footer.readySubtitle">Let's create something meaningful together. I'm always open to new opportunities and interesting challenges.</p>
+        </div>
+        <div id="footer-contact-info" class="mb-12 opacity-0 translate-y-4 transition-all duration-700 ease-out delay-200">
+          <p class="text-2xl font-bold text-slate-900 dark:text-white mb-2">+43 699 818 41 767</p>
+          <p class="text-primary text-lg font-medium">foeldvary@gmail.com</p>
+        </div>
+        <ul class="footer-social-list mb-16">
+          <li class="icon"><span class="tooltip">LinkedIn</span>
+            <a href="https://www.linkedin.com/in/foldvary-laszlo/" target="_blank" aria-label="LinkedIn" style="display:contents;color:inherit;">
+              <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path></svg>
+            </a>
+          </li>
+          <li class="icon"><span class="tooltip">GitHub</span>
+            <a href="https://github.com/Lacius76" target="_blank" aria-label="GitHub" style="display:contents;color:inherit;">
+              <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405 1.02 0 2.04.135 3 .405 2.28-1.56 3.285-1.23 3.285-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>
+            </a>
+          </li>
+          <li class="icon"><span class="tooltip">Facebook</span>
+            <a href="https://www.facebook.com/laszlo.foldvary" target="_blank" aria-label="Facebook" style="display:contents;color:inherit;">
+              <svg class="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+            </a>
+          </li>
+        </ul>
+        <div class="w-full pt-8 border-t border-[#f0f2f4] dark:border-gray-800 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-[#637588] dark:text-[#94a3b8]">
+          <p>&copy; <span id="current-year"></span> László Földváry. <span data-i18n="footer.allRightsReserved">All rights reserved.</span></p>
+          <div class="flex gap-8">
+            <a href="datenschutz.html" class="hover:text-primary transition-colors" data-i18n="footer.privacyPolicy">Privacy Policy</a>
+            <a href="impressum.html" class="hover:text-primary transition-colors" data-i18n="footer.impressum">Impressum</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/icons.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const footer = document.getElementById("footer-reveal");
+      const wrapper = document.getElementById("content-wrapper");
+
+      function adjustLayout() {
+        if (wrapper && footer) {
+          const desktop = window.matchMedia("(min-width: 768px)").matches;
+          const viewport = window.visualViewport?.height || window.innerHeight;
+          const reveal = desktop ? Math.max(footer.offsetHeight, Math.ceil(viewport)) : footer.offsetHeight;
+          wrapper.style.marginBottom = `${reveal}px`;
+        }
+      }
+
+      function handleScroll() {
+        const scrollY = window.scrollY;
+        const docHeight = document.body.scrollHeight;
+        const backLink = document.getElementById("footer-back-link");
+        const contactInfo = document.getElementById("footer-contact-info");
+        if (backLink && contactInfo) {
+          if (window.innerHeight + scrollY >= docHeight - 50) {
+            backLink.classList.remove("opacity-0", "translate-x-12");
+            contactInfo.classList.remove("opacity-0", "translate-y-4");
+          } else {
+            backLink.classList.add("opacity-0", "translate-x-12");
+            contactInfo.classList.add("opacity-0", "translate-y-4");
+          }
+        }
+      }
+
+      adjustLayout();
+      window.addEventListener("resize", adjustLayout);
+      window.visualViewport?.addEventListener("resize", adjustLayout);
+      window.addEventListener("scroll", handleScroll, { passive: true });
+    });
+  </script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll("[data-icon]").forEach((element) => {
+        const iconName = element.getAttribute("data-icon");
+        if (typeof ASSETS !== "undefined" && ASSETS[iconName]) element.innerHTML = ASSETS[iconName];
+      });
+    });
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const currentPath = "case-study-summon";
+      document.querySelectorAll("#mobile-work-dropdown-content a").forEach((link) => {
+        if (link.getAttribute("href").replace(".html", "") === currentPath) {
+          link.style.fontSize = "1.25rem";
+          link.style.fontWeight = "700";
+          link.style.backgroundColor = "rgba(255, 255, 255, 0.08)";
+        }
+      });
+      const menuBtn = document.getElementById("menu-button");
+      const closeBtn = document.getElementById("close-menu");
+      const mobileMenu = document.getElementById("mobile-menu");
+      const workToggle = document.getElementById("mobile-work-toggle");
+      const workDropdown = document.getElementById("mobile-work-dropdown");
+      const workChevron = document.getElementById("mobile-work-chevron");
+      function toggleWorkStyles(isOpen) {
+        const wrapper = document.getElementById("mobile-work-wrapper");
+        if (wrapper) wrapper.classList.toggle("is-active", isOpen);
+      }
+      function closeMobileMenu() {
+        mobileMenu.classList.add("hidden");
+        document.body.style.overflow = "auto";
+        if (workDropdown) {
+          workDropdown.style.maxHeight = "0px";
+          workChevron.style.transform = "rotate(0deg)";
+          toggleWorkStyles(false);
+        }
+      }
+      if (menuBtn && closeBtn && mobileMenu) {
+        menuBtn.addEventListener("click", () => {
+          mobileMenu.classList.remove("hidden");
+          document.body.style.overflow = "hidden";
+          if (workDropdown && window.location.pathname.includes("case-study-")) {
+            setTimeout(() => {
+              workDropdown.style.maxHeight = workDropdown.scrollHeight + "px";
+              workChevron.style.transform = "rotate(180deg)";
+              toggleWorkStyles(true);
+            }, 50);
+          }
+        });
+        closeBtn.addEventListener("click", closeMobileMenu);
+        if (workToggle && workDropdown) {
+          workToggle.addEventListener("click", () => {
+            const isOpen = workDropdown.style.maxHeight && workDropdown.style.maxHeight !== "0px";
+            if (isOpen) {
+              workDropdown.style.maxHeight = "0px";
+              workChevron.style.transform = "rotate(0deg)";
+              toggleWorkStyles(false);
+            } else {
+              workDropdown.style.maxHeight = workDropdown.scrollHeight + "px";
+              workChevron.style.transform = "rotate(180deg)";
+              toggleWorkStyles(true);
+            }
+          });
+        }
+        mobileMenu.querySelectorAll("a").forEach((link) => {
+          if (link.id !== "mobile-work-link") link.addEventListener("click", closeMobileMenu);
+        });
+      }
+    });
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const video = document.getElementById("summon-gameplay-video");
+      if (!video || !("IntersectionObserver" in window)) return;
+
+      let preloadStarted = false;
+      const startPreload = () => {
+        if (preloadStarted) return;
+        preloadStarted = true;
+        video.preload = "auto";
+        try { video.load(); } catch (_) {}
+      };
+
+      // Begin buffering well before the section enters view (slow connections)
+      const preloadObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              startPreload();
+              preloadObserver.disconnect();
+            }
+          });
+        },
+        { root: null, rootMargin: "1200px 0px", threshold: 0 }
+      );
+      preloadObserver.observe(video);
+
+      // Autoplay when visible; pause when scrolled away
+      const playObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+              startPreload();
+              const playPromise = video.play();
+              if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => {});
+              }
+            } else if (!entry.isIntersecting) {
+              video.pause();
+            }
+          });
+        },
+        { root: null, rootMargin: "0px", threshold: [0, 0.35, 0.6] }
+      );
+      playObserver.observe(video);
+    });
+  </script>
+  <script src="js/theme.js"></script>
+  <script src="js/language.js"></script>
+  <script src="js/bot-drag.js?v=22"></script>
+  <script>document.getElementById("current-year").textContent = new Date().getFullYear();</script>
+</body>
+</html>

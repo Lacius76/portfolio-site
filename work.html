@@ -240,6 +240,27 @@
       }
     }
   
+    .work-latest-badge {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 40;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.28rem 0.65rem;
+      border-radius: 0.4rem;
+      background-color: #dc2626;
+      color: #fff;
+      font-family: "Asul", serif;
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.2;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
     #mobile-work-wrapper.is-active #mobile-work-header {
       background-color: #4f46e5;
       padding-top: 0.75rem;
@@ -337,6 +358,9 @@
             style="max-height: 0px;">
             <div id="mobile-work-dropdown-content"
               class="flex flex-col gap-1 text-base font-medium text-center transition-colors duration-300 py-4">
+              <a href="case-study-summon.html"
+                class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors"
+                data-i18n="summon.navTitle">Summon the Ancients</a>
               <a href="case-study-babusgatos.html"
                 class="mobile-work-link py-3 px-4 text-slate-500 dark:text-slate-400 hover:text-primary hover:bg-primary/5 transition-colors"
                 data-i18n="babusgatos.navTitle">Bakery Live Tracker</a>
@@ -465,7 +489,25 @@
                     </style>
                     <div id="scroll-col-1" class="flex flex-col gap-8 w-full lg:will-change-transform">
 
-                                            <!-- 0. Bakery Live Tracker -->
+                                            <!-- 0. Summon the Ancients -->
+                      <a href="case-study-summon.html"
+                        class="group block cursor-pointer w-full aspect-[4/3] rounded-3xl overflow-hidden shrink-0 relative bg-slate-900 shadow-2xl ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_0_15px_rgba(var(--color-primary,99,102,241),1)] hover:ring-primary/60 dark:hover:ring-primary/60 hover:ring-2">
+                        <span class="work-latest-badge" data-i18n="summon.latestBadge">Latest</span>
+                        <div class="absolute inset-0 transition-transform duration-1000 group-hover:scale-105 z-0">
+                          <img src="img/summon/summon-card.webp" class="w-full h-full object-cover" style="object-position: center calc(50% + 10px)" alt="Summon the Ancients">
+                        </div>
+                        <div class="absolute bottom-0 left-0 pointer-events-none z-20 w-full"
+                          style="height: 60%; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 40%, transparent 100%);">
+                        </div>
+                        <div
+                          class="absolute bottom-0 left-0 right-0 p-6 translate-y-2 opacity-90 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 font-sans z-30 pointer-events-none">
+                          <h3 class="text-2xl font-black text-white mb-1" data-i18n="summon.navTitle">Summon the Ancients</h3>
+                          <p class="text-sm font-medium text-slate-300 tracking-wide"
+                            data-i18n="summon.heroTitleAccent">From Game Concept to Playable Multiplayer Experience</p>
+                        </div>
+                      </a>
+
+                                            <!-- 1. Bakery Live Tracker -->
                       <a href="case-study-babusgatos.html"
                         class="group block cursor-pointer w-full aspect-[4/3] rounded-3xl overflow-hidden shrink-0 relative bg-slate-900 shadow-2xl ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_0_15px_rgba(var(--color-primary,99,102,241),1)] hover:ring-primary/60 dark:hover:ring-primary/60 hover:ring-2">
                         <div class="absolute inset-0 transition-transform duration-1000 group-hover:scale-105 z-0">
