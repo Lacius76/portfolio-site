@@ -409,6 +409,68 @@
     .ai-hands-list li::marker { color: var(--summon-bronze, #c4a574); }
     .faction-scroll { display: grid; grid-template-columns: 1fr; gap: 1rem; }
     @media (min-width: 640px) { .faction-scroll { grid-template-columns: repeat(3, 1fr); } }
+    .whats-next-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (min-width: 768px) {
+      .whats-next-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem 2.5rem;
+      }
+    }
+    .whats-next-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+    .whats-next-item figure {
+      margin: 0;
+      overflow: hidden;
+      border-radius: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(18, 22, 31, 0.85);
+    }
+    .whats-next-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .whats-next-item--play figure {
+      width: 312px;
+      max-width: 100%;
+    }
+    .whats-next-item--play img {
+      width: 312px;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+    .whats-next-copy h4 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f1f5f9;
+    }
+    .whats-next-copy p {
+      margin: 0 0 0.65rem;
+      color: #94a3b8;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    .whats-next-copy p:last-child {
+      margin-bottom: 0;
+      color: #e8d5b5;
+      font-style: italic;
+      font-weight: 500;
+    }
     .demo-video-card { width: 100%; max-width: min(1218px, 100%); }
     .demo-video-frame {
       background: #020617;
@@ -862,6 +924,33 @@
               <figure class="m-0 overflow-hidden rounded-2xl">
                 <img src="img/summon/babylon-hero.webp" alt="Babylon faction hero" class="w-full h-auto object-cover" loading="lazy" />
               </figure>
+            </div>
+
+            <div class="mt-14 sm:mt-16 pt-10 border-t border-white/10">
+              <p class="text-[10px] font-bold summon-accent uppercase tracking-widest mb-3" data-i18n="summon.nextTag">Coming Soon</p>
+              <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight italic uppercase mb-8" data-i18n="summon.nextTitle">What's Next</h3>
+              <div class="whats-next-grid">
+                <article class="whats-next-item whats-next-item--play">
+                  <figure>
+                    <img src="img/summon/mibile-start-button.webp" alt="Summon the Ancients Android start screen" width="312" height="312" loading="lazy" />
+                  </figure>
+                  <div class="whats-next-copy">
+                    <h4 data-i18n="summon.nextPlayTitle">Coming to Google Play</h4>
+                    <p data-i18n="summon.nextPlayText">Summon the Ancients is heading to Android! Following the closed testing phase, the game is planned for release on Google Play.</p>
+                    <p data-i18n="summon.nextPlayNote">Stay tuned!</p>
+                  </div>
+                </article>
+                <article class="whats-next-item">
+                  <figure>
+                    <img src="img/summon/Campaign.webp" alt="Campaign mode concept art across ancient civilizations" loading="lazy" />
+                  </figure>
+                  <div class="whats-next-copy">
+                    <h4 data-i18n="summon.nextCampaignTitle">Campaign Mode – In Development</h4>
+                    <p data-i18n="summon.nextCampaignText">Embark on a journey across ancient civilizations. Conquer cities, face increasingly challenging battles, and lead your hero through a world of legendary factions.</p>
+                    <p data-i18n="summon.nextCampaignNote">Your adventure awaits!</p>
+                  </div>
+                </article>
+              </div>
             </div>
           </div>
         </section>
